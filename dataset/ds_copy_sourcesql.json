@@ -1,0 +1,13 @@
+{
+	"name": "ds_copy_sourcesql",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "sourcesql",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": []
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

@@ -1,0 +1,162 @@
+{
+	"name": "pl_latest_updated_table",
+	"properties": {
+		"activities": [
+			{
+				"name": "Lookup for latest table",
+				"type": "Lookup",
+				"dependsOn": [],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": {
+							"value": "SELECT TOP 1 \n    t.TableName, \n    t.LastWatermarkValue,\n    (\n        SELECT COUNT(*) \n        FROM INFORMATION_SCHEMA.TABLES s \n        WHERE s.TABLE_SCHEMA = 'dbo' \n          AND s.TABLE_NAME = t.TableName\n    ) AS TableExists\nFROM watermark_old t\nORDER BY t.LastWatermarkValue DESC;",
+							"type": "Expression"
+						},
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"dataset": {
+						"referenceName": "ds_lookup_latest_target",
+						"type": "DatasetReference"
+					}
+				}
+			},
+			{
+				"name": "check if table exists",
+				"type": "IfCondition",
+				"dependsOn": [
+					{
+						"activity": "Lookup for latest table",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"userProperties": [],
+				"typeProperties": {
+					"expression": {
+						"value": "@equals(activity('Lookup for latest table').output.firstRow.TableExists, 0)",
+						"type": "Expression"
+					},
+					"ifTrueActivities": [
+						{
+							"name": "IncrementalCopy",
+							"type": "Copy",
+							"dependsOn": [],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"typeProperties": {
+								"source": {
+									"type": "AzureSqlSource",
+									"queryTimeout": "02:00:00",
+									"partitionOption": "None"
+								},
+								"sink": {
+									"type": "AzureSqlSink",
+									"writeBehavior": "insert",
+									"sqlWriterUseTableLock": false,
+									"disableMetricsCollection": false
+								},
+								"enableStaging": false,
+								"translator": {
+									"type": "TabularTranslator",
+									"typeConversion": true,
+									"typeConversionSettings": {
+										"allowDataTruncation": true,
+										"treatBooleanAsNumber": false
+									}
+								}
+							},
+							"inputs": [
+								{
+									"referenceName": "ds_copy_latest_sourceTotarget",
+									"type": "DatasetReference",
+									"parameters": {
+										"TableName": {
+											"value": "@activity('Lookup for latest table').output.firstRow.TableName",
+											"type": "Expression"
+										},
+										"SchemaName": {
+											"value": "@activity('Lookup for latest table').output.firstRow.SchemaName",
+											"type": "Expression"
+										}
+									}
+								}
+							],
+							"outputs": [
+								{
+									"referenceName": "ds_sink_source_ToTarget_latest",
+									"type": "DatasetReference",
+									"parameters": {
+										"TableName": {
+											"value": "@activity('Lookup for latest table').output.firstRow.TableName",
+											"type": "Expression"
+										},
+										"SchemaName": {
+											"value": "@activity('Lookup for latest table').output.firstRow.SchemaName",
+											"type": "Expression"
+										}
+									}
+								}
+							]
+						},
+						{
+							"name": "Script",
+							"type": "Script",
+							"dependsOn": [
+								{
+									"activity": "IncrementalCopy",
+									"dependencyConditions": [
+										"Succeeded"
+									]
+								}
+							],
+							"policy": {
+								"timeout": "0.12:00:00",
+								"retry": 0,
+								"retryIntervalInSeconds": 30,
+								"secureOutput": false,
+								"secureInput": false
+							},
+							"userProperties": [],
+							"linkedServiceName": {
+								"referenceName": "targetsql",
+								"type": "LinkedServiceReference"
+							},
+							"typeProperties": {
+								"scripts": [
+									{
+										"type": "Query",
+										"text": {
+											"value": "UPDATE watermark_old \nSET LatestWatermarkValue = GETDATE() \nWHERE TableName = '@activity('Lookup for latest table').output.firstRow.TABLE_NAME'",
+											"type": "Expression"
+										}
+									}
+								],
+								"scriptBlockExecutionTimeout": "02:00:00"
+							}
+						}
+					]
+				}
+			}
+		],
+		"annotations": [],
+		"lastPublishTime": "2026-08-25T05:49:02Z"
+	},
+	"type": "Microsoft.DataFactory/factories/pipelines"
+}

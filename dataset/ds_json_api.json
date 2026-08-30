@@ -1,0 +1,19 @@
+{
+	"name": "ds_json_api",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "adls_onelakehouse",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "Json",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileSystem": "bronze"
+			}
+		},
+		"schema": {}
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

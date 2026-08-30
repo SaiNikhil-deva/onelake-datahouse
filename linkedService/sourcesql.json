@@ -1,0 +1,24 @@
+{
+	"name": "sourcesql",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"annotations": [],
+		"type": "AzureSqlDatabase",
+		"typeProperties": {
+			"server": "onelakehouse.database.windows.net",
+			"database": "sourcesql",
+			"encrypt": "mandatory",
+			"trustServerCertificate": false,
+			"authenticationType": "SQL",
+			"userName": "sainikhil",
+			"password": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "AKV_onelakedatahouse",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "sql-source-password"
+			}
+		}
+	}
+}

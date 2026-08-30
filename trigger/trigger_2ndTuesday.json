@@ -1,0 +1,29 @@
+{
+	"name": "trigger_2ndTuesday",
+	"properties": {
+		"annotations": [],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "pl_trigger_onelakehouse",
+					"type": "PipelineReference"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Week",
+				"interval": 1,
+				"startTime": "2026-08-28T10:50:00",
+				"timeZone": "India Standard Time",
+				"schedule": {
+					"weekDays": [
+						"Thursday"
+					]
+				}
+			}
+		}
+	}
+}

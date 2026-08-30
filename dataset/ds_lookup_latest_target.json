@@ -1,0 +1,13 @@
+{
+	"name": "ds_lookup_latest_target",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "targetsql",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": []
+	},
+	"type": "Microsoft.DataFactory/factories/datasets"
+}

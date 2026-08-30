@@ -1,0 +1,22 @@
+{
+	"name": "RestService1",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"annotations": [],
+		"type": "RestService",
+		"typeProperties": {
+			"url": "https://dummy.restapiexample.com",
+			"enableServerCertificateValidation": true,
+			"authenticationType": "Basic",
+			"userName": "sainikhil",
+			"password": {
+				"type": "AzureKeyVaultSecret",
+				"store": {
+					"referenceName": "AKV_onelakedatahouse",
+					"type": "LinkedServiceReference"
+				},
+				"secretName": "api-auth-password"
+			}
+		}
+	}
+}

@@ -50,6 +50,7 @@ management, and CI/CD-ready pipeline design.
 
 ## Pipeline list
 
+
 | Pipeline | Purpose |
 |---|---|
 | `pl_trigger_onelakehouse` | ADF trigger that starts the pipeline chain |
